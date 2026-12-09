@@ -1,6 +1,6 @@
 #include "Functions.h"
 #include "Includes.h"
-#include "Player.h"
+#include "Entity.h"
 #include "Struct.h"
 
 

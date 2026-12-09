@@ -1,7 +1,4 @@
-#pragma once
-#include "Includes.h"
-#include "Struct.h"
-#include "Functions.h"
+#include "Entity.h"
 
 void setUpEntities(vector<Entity>& entities)
 {
@@ -36,17 +33,18 @@ const Entity* getLocalPlayer(const vector<Entity>& entities)
 	return pLocal;
 }
 
-float calculateDistance(const Entity& local, const Entity& target)
+float calculateDistance(const Entity* const pLocal, const Entity& target)
 {
-	const float dx = target.getX() - local.getX();
-	const float dy = target.getY() - local.getY();
+
+	const float dx = target.getX() - pLocal->getX();
+	const float dy = target.getY() - pLocal->getY();
 
 	return sqrt((dx * dx) + (dy * dy));
 }
 
-float distance2Meters(const Entity& local, const Entity& target)
+float distance2Meters(const Entity* const pLocal, const Entity& target)
 {
-	const float distance = calculateDistance(local, target);
+	const float distance = calculateDistance(pLocal, target);
 	constexpr float unitsPerMeter = 100.0f;
 
 	const float distanceMeters = distance / unitsPerMeter;
