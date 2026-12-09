@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Functions.h"
 
 void setUpEntities(vector<Entity>& entities)
 {
@@ -36,6 +37,8 @@ const Entity* getLocalPlayer(const vector<Entity>& entities)
 float calculateDistance(const Entity* const pLocal, const Entity& target)
 {
 
+	if (!isValid(pLocal)) return 0;
+
 	const float dx = target.getX() - pLocal->getX();
 	const float dy = target.getY() - pLocal->getY();
 
@@ -44,8 +47,11 @@ float calculateDistance(const Entity* const pLocal, const Entity& target)
 
 float distance2Meters(const Entity* const pLocal, const Entity& target)
 {
+
+	if (!isValid(pLocal)) return 0;
+
 	const float distance = calculateDistance(pLocal, target);
-	constexpr float unitsPerMeter = 100.0f;
+	constexpr float unitsPerMeter = 10.0f;
 
 	const float distanceMeters = distance / unitsPerMeter;
 
@@ -56,22 +62,86 @@ void listEntities(const Entity* const pLocal, const vector<Entity>& entities)
 {
 	clear();
 
-	cout << left
-		<< "Name: " << setw(10) << pLocal->getName()
-		<< " | Health: " << setw(4) << pLocal->getHealth()
-		<< " | Team: " << setw(10) << printTeam(pLocal->getTeam())
-		<< " | Pos: (" << pLocal->getX() << ", " << pLocal->getY() << ")"
-		<< endl;
+	if (!isValid(pLocal)) return;
+
+	const Team localTeam = pLocal->getTeam();
+	const Team enemyTeam = (localTeam == Team::Attackers)
+		? Team::Defenders : Team::Attackers;
+
+	cout << "========== " << printTeam(localTeam) << " ==========" << endl;
+
+	printEntity(*pLocal, pLocal);
 
 	for (const Entity& e : entities)
 	{
-		if (pLocal == &e || pLocal->getTeam() != e.getTeam()) continue;
+		if (pLocal == &e || localTeam != e.getTeam()) continue;
 
-		cout << left
-			<< "Name: " << setw(10) << e.getName()
-			<< " | Health: " << setw(4) << e.getHealth()
-			<< " | Team: " << setw(10) << printTeam(e.getTeam())
-			<< " | Pos: " << fixed << setprecision(2) << distance2Meters(*pLocal, e) << "[m]"
-			<< endl;
+		printEntity(e, pLocal);
 	}
+
+	space();
+
+	cout << "========== " << printTeam(enemyTeam) << " ==========" << endl;
+
+	for (const Entity& e : entities)
+	{
+		if (pLocal == &e || localTeam == e.getTeam()) continue;
+
+		printEntity(e, pLocal, true);
+	}
+	getKey();
+}
+
+const Entity* findClosest(const Entity* const pLocal, const vector<Entity>& entities)
+{
+	if (!isValid(pLocal)) return 0;
+
+	const Entity* closest = nullptr;
+
+	float closestDistance = FLT_MAX;
+	
+	constexpr float maxDistanceMeters = 50.0f;
+
+	for (const Entity& e : entities)
+	{
+
+		const float distanceMeters = distance2Meters(pLocal, e);
+
+		if (&e == pLocal || e.getTeam() == pLocal->getTeam() || e.getHealth() == 0) continue;
+
+		if (distanceMeters > maxDistanceMeters) continue;
+
+		if (closestDistance > distanceMeters)
+		{
+			closestDistance = distanceMeters;
+			closest = &e;
+		}
+	}
+
+	return closest;
+}
+
+const Entity* findLowestHealth(const Entity* const pLocal, const vector<Entity>& entities)
+{
+	if (!isValid(pLocal)) return 0;
+
+	const Entity* closest = nullptr;
+
+	int lowestHealth = INT_MAX;
+
+	for (const Entity& e : entities)
+	{
+
+		if (&e == pLocal || e.getTeam() == pLocal->getTeam() || e.getHealth() == 0) continue;
+
+		const int health = e.getHealth();
+
+		if (lowestHealth > health)
+		{
+			lowestHealth = health;
+			closest = &e;
+		}
+	}
+
+	return closest;
 }

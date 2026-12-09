@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Dynamic Target Acquisition/Dynamic Target Acquisition.vcxproj" />
+  <Project Path="Dynamic Target Acquisition/Dynamic Target Acquisition.vcxproj" Id="c8ee73d6-7cf9-42f7-ba50-e434b05e527d" />
 </Solution>

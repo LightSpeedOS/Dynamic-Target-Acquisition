@@ -1,65 +1,22 @@
 #pragma once
 #include "Includes.h"
 #include "Struct.h"
+#include "Entity.h"
 
-vector<string> names = {
-    "Jamaal",
-    "Raven",
-    "Vex",
-    "Ghost",
-    "Rook",
-    "Ash"
-};
+extern vector<string> names;
 
-string returnName()
-{
-    const int random = returnNumber(0, static_cast<int>(names.size() - 1));
-    const string name = names[random];
+string returnName();
 
-    names.erase(names.begin() + random);
+inline int returnNumber(int min, int max);
 
-    return name;
-}
+Team teamCheck(const vector<Entity>& entities);
 
-Team teamCheck(const vector<Entity>& entities)
-{
+string printTeam(const Team& team);
 
-    int attackers = 0;
-    int defenders = 0;
+bool isValid(const Entity* pLocal);
 
-    for (const Entity& e : entities)
-    {
-        (e.getTeam() == Team::Attackers) ? attackers++ : defenders++;
-    }
+void invalidMessage();
 
-    return (attackers == defenders)
-        ? static_cast<Team>(returnNumber(0, 1))
-        : (attackers < defenders)
-        ? Team::Attackers : Team::Defenders;
-}
+void printEntity(const Entity& e, const Entity* const pLocal, bool showRange = false);
 
-string printTeam(const Team& team)
-{
-   return (team == Team::Attackers) ? "Attackers" : "Defenders";
-}
-
-bool isValid(const Entity* pLocal)
-{
-    return pLocal != nullptr;
-}
-
-void invalidMessage()
-{
-    cout << "[!] Invalid Entity" << endl;
-    pause();
-}
-
-void printEntity(const Entity& e, const Entity* const pLocal)
-{
-    cout << left
-        << "Name: " << setw(10) << e.getName()
-        << " | Health: " << setw(4) << e.getHealth()
-        << " | Team: " << setw(10) << printTeam(e.getTeam())
-        << " | Pos: " << fixed << setprecision(2) << distance2Meters(*pLocal, e) << "[m]"
-        << endl;
-}
+void printTarget(const Entity* const pLocal, const Entity* const pTarget, const string& title);

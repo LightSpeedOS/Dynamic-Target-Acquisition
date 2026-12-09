@@ -12,4 +12,6 @@ auto main() -> int
 	const Entity* const pLocal = getLocalPlayer(entities);
 
 	listEntities(pLocal, entities);
+	printTarget(pLocal, findClosest(pLocal, entities), "Closest Enemy");
+	printTarget(pLocal, findLowestHealth(pLocal, entities), "Lowest Health Enemy");
 }
